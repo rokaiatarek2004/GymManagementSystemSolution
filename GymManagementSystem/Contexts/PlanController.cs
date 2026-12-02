@@ -1,14 +1,18 @@
-﻿using GymManagementSystem.Repositories;
+﻿using GymManagementSystem.Entities;
+using GymManagementSystem.Repositories;
 using GymManagementSystem.Repositories.Contract;
+using GymManagementSystem.Services.Contract;
+using GymManagementSystem.ViewModels.PlanViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
 
 namespace GymManagementSystem.Contexts
 {
     public class PlanController : Controller
     {
-        private readonly IPlanRepository _planRepository;
-        private readonly IMemberShipRepository _memberShipRepository;
+  
+        private readonly IPlanService _planService;
 
         // private GymDbContext dbContex=new GymDbContext();
 
@@ -16,10 +20,10 @@ namespace GymManagementSystem.Contexts
         // private IPlanRepository planRepository = new PlanRepository();
 
 
-        public PlanController(IPlanRepository planRepository,IMemberShipRepository memberShipRepository)
+        public PlanController(IPlanService planService)
         {
-            _planRepository = planRepository;
-            _memberShipRepository = memberShipRepository;
+           
+            _planService = planService;
         }
 
        
@@ -30,8 +34,8 @@ namespace GymManagementSystem.Contexts
         {
            // var plans= await dbContex. plans.AsNoTracking().ToListAsync();
 
-            var plans = await _planRepository.GetAllAsync();
-            return View(plans);
+           var plansViewModels=await _planService.GetAllPlansAsync(ct);
+            return View(plansViewModels);
 
         }
 
@@ -42,29 +46,65 @@ namespace GymManagementSystem.Contexts
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
-            var plan = await _planRepository.GetByIdAsync(id, ct);
-
-            if (plan is null || plan.IsActive)
+           
+            var planToUpdate = await _planService.GetPlanToUpdateAsync(id,ct);
+            if(planToUpdate is null)
             {
-                TempData["asrrorMassage"] = "this plan cannot be updated because either not active or not found";
+                TempData["ErrorMessage"] = "this plan cannot be updated";
                 return RedirectToAction(nameof(Index));
             }
 
-
-
-            var hasActiveMemberships = await _memberShipRepository.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now ,ct);
-
-            if(hasActiveMemberships)
-            {
-                TempData["asrrorMassage"] = "this plan cannot be edited because it has active membership";
-                return RedirectToAction(nameof(Index));
-            }
-
-            return View(plan);
+            return View(planToUpdate);
 
 
         }
 
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+
+        public async Task<IActionResult> Edit([FromRoute] int id, UpdatePlanViewModel UpdatedPlan, CancellationToken ct)
+        {
+            if(!ModelState.IsValid)
+            {
+                
+                return View(UpdatedPlan);
+            }
+
+            var result = await _planService.UpdatePlanAsync(id, UpdatedPlan, ct);
+            if(result)
+            {
+                TempData["SuccessMessage"] = "Plan Updated Succesfully";
+                return RedirectToAction(nameof(Index));
+            }
+            else
+            {
+                ModelState.AddModelError("","Plan cannot be updated successfully");
+                return View(UpdatedPlan);
+            }
+
+
+
+        }
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+
+        public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct)
+        {
+            var result = await _planService.ToggleActivationAsync(id,ct);
+            if (result)
+            
+                TempData["successMessage"] = "plan activity changed";
+                
+        
+
+            else
+            
+                TempData["ErrorMessage"] = "failed to change activity of plan";
+
+            return RedirectToAction(nameof(Index));
+
+        }
         public IActionResult IndexTest()
         {
             return View();

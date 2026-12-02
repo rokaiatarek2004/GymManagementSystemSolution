@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Runtime.CompilerServices;
 
 namespace GymManagementSystem.Entities
 {
@@ -6,18 +7,18 @@ namespace GymManagementSystem.Entities
     {
 
         public string Name { get; set; } = default!;
-
+        
         public string Description { get; set; } = default!;
 
-
+       
         public int DurationDays {  get; set; }
-
+       
         public decimal Price {  get; set; }
 
         public bool IsActive {  get; set; }
 
 
-        public ICollection<MemberShip> PlanSubscription { get; set; } = default!;
+        public ICollection<MemberShip>PlanSubscription { get; set; } = default!;
 
 
 
