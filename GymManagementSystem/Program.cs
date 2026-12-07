@@ -1,4 +1,5 @@
 using GymManagementSystem.Contexts;
+using GymManagementSystem.Profiles;
 using GymManagementSystem.Repositories;
 using GymManagementSystem.Repositories.Contract;
 using GymManagementSystem.Services;
@@ -25,6 +26,10 @@ namespace GymManagementSystem
             builder.Services.AddScoped<IMemberShipRepository, MembershipRepository>();
 
             builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberRepository, MemberReposittory>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
+
 
 
             var app = builder.Build();

@@ -16,7 +16,7 @@ namespace GymManagementSystem.Entities
         public int PlanId { get; set; }
 
         
-        public string Status => StartDate > DateTime.Now ? "UpCominf" : EndDate > DateTime.Now ? "Active" : "Expired";
+        public string Status => StartDate > DateTime.Now ? "UpCominf" : EndDate > DateTime.UtcNow ? "Active" : "Expired";
 
     }
 }
