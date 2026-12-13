@@ -36,7 +36,7 @@ namespace GymManagementSystem.Services
         {
             var plan = await _planRepository.GetByIdAsync(id, ct);
 
-            if (plan is null || plan.IsActive)
+            if (plan is null || ! plan.IsActive)
             return null;
 
 
@@ -63,7 +63,7 @@ namespace GymManagementSystem.Services
         {
             var plan = await _planRepository.GetByIdAsync(id, ct);
 
-            if (plan is null || plan.IsActive)
+            if (plan is null ||! plan.IsActive)
                 return false;
 
 

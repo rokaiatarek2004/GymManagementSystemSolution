@@ -2,27 +2,26 @@
 using GymManagementSystem.Entities;
 using GymManagementSystem.Repositories.Contract;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace GymManagementSystem.Repositories
 {
     
 
-    public class MemberReposittory : IMemberRepository
+    public class MemberReposittory :GenericRepository<Member>, IMemberRepository
     {
-        private readonly GymDbContext _dbcontext;
+       
 
-        public MemberReposittory(GymDbContext dbcontext)
+        public MemberReposittory(GymDbContext dbcontext):base(dbcontext)
         {
-            _dbcontext = dbcontext;
+            
         }
-        public async Task<IEnumerable<Member>> GetAllMemberAsync(CancellationToken ct = default)
-        {
-            return await _dbcontext.Members.AsNoTracking().ToListAsync(ct);
-        }
+
+       
 
         public async Task<Member?> GetMemberByIdWithCurrentOrUpcomingMembershipAsync(int id,DateTime now, CancellationToken ct = default)
         {
-           return await _dbcontext.Members.AsNoTracking()
+           return await _dbContext.Members.AsNoTracking()
                 .Include(m=>m.MemberSubscriptions
                 .Where(ms=>ms.EndDate>now)
                 .OrderBy(ms=>ms.StartDate)
@@ -30,5 +29,7 @@ namespace GymManagementSystem.Repositories
                 .ThenInclude(ms=>ms.Plan)
                 .FirstOrDefaultAsync(m=>m.Id == id, ct);
         }
+
+       
     }
 }
